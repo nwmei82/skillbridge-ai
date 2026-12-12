@@ -1,0 +1,50 @@
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# =========================
+# Uploaded files
+# =========================
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# =========================
+# Frontend / Node.js
+# =========================
+node_modules/
+dist/
+.nuxt/
+.output/
+.vite/
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS
+# =========================
+.DS_Store
