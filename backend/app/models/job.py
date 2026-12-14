@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from sqlalchemy import (
@@ -18,6 +19,12 @@ class Job(Base):
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
+        index=True,
+    )
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=False,
         index=True,
     )
 
@@ -71,6 +78,11 @@ class JobSkill(Base):
         nullable=False,
     )
 
+    skill_category: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
     skill_type: Mapped[str] = mapped_column(
         String(50),
         nullable=False,
@@ -79,6 +91,7 @@ class JobSkill(Base):
     importance: Mapped[int] = mapped_column(
         Integer,
         default=1,
+        nullable=False,
     )
 
     job: Mapped["Job"] = relationship(
