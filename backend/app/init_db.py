@@ -1,7 +1,7 @@
 from app.db.base import Base
 from app.db.session import engine
 
-from app.models import User, Resume, ResumeSkill, Job, JobSkill
+from app.models import User, Resume, ResumeSkill, Job, JobSkill, SkillEmbedding
 
 
 def init_db():

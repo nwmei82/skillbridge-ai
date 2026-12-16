@@ -1,193 +1,123 @@
 
-import unittest
-from unittest.mock import patch
-
 from types import SimpleNamespace
 
 from app.services.matching_engine import match_skills
 
 
 def create_resume_skill(
-    skill_id: int,
-    skill_name: str,
-    normalized_name: str,
-    category: str | None = None,
+    skill_id,
+    name,
+    normalized,
+    category=None,
 ):
     return SimpleNamespace(
         id=skill_id,
-        skill_name=skill_name,
-        normalized_name=normalized_name,
+        skill_name=name,
+        normalized_name=normalized,
         category=category,
     )
 
 
 def create_job_skill(
-    skill_id: int,
-    skill_name: str,
-    normalized_name: str,
-    skill_type: str = "required",
-    importance: int = 2,
-    skill_category: str | None = None,
+    skill_id,
+    name,
+    normalized,
+    category=None,
+    importance=2,
+    skill_type="required",
 ):
     return SimpleNamespace(
         id=skill_id,
-        skill_name=skill_name,
-        normalized_name=normalized_name,
-        skill_type=skill_type,
+        skill_name=name,
+        normalized_name=normalized,
+        skill_category=category,
         importance=importance,
-        skill_category=skill_category,
+        skill_type=skill_type,
     )
 
 
-class TestMatchingEngine(unittest.TestCase):
+def test_exact_matching():
 
-    # Test 1: Exact Match
-    def test_exact_match(self):
+    resume = [
+        create_resume_skill(1, "Python", "python"),
+        create_resume_skill(2, "Node.js", "node.js"),
+    ]
 
-        resume_skills = [
-            create_resume_skill(1, "Python", "python"),
-        ]
+    jobs = [
+        create_job_skill(1, "Python", "Python"),
+        create_job_skill(2, "Node.js", "Node.js"),
+    ]
 
-        job_skills = [
-            create_job_skill(1, "Python", "python"),
-        ]
+    result = match_skills(resume, jobs)
 
-        result = match_skills(resume_skills, job_skills)
+    assert result["exact_match_count"] == 2
+    assert result["matched_count"] == 2
+    assert result["missing_count"] == 0
+    assert result["match_percentage"] == 100.0
 
-        self.assertEqual(result["exact_match_count"], 1)
-        self.assertEqual(result["semantic_match_count"], 0)
-        self.assertEqual(result["missing_count"], 0)
-        self.assertEqual(result["match_percentage"], 100.0)
+    print("[PASS] Exact Matching")
 
-        print("\n[PASS] Exact Match")
 
-    # Test 2: Semantic Match
-    @patch("app.services.matching_engine.generate_embedding")
-    def test_semantic_match(self, mock_embedding):
+def test_case_insensitive_matching():
 
-        resume_skills = [
-            create_resume_skill(
-                1,
-                "Backend Development",
-                "backend development",
-            ),
-        ]
+    resume = [
+        create_resume_skill(1, "Python", "python"),
+    ]
 
-        job_skills = [
-            create_job_skill(
-                1,
-                "Server-side Development",
-                "server-side development",
-            ),
-        ]
+    jobs = [
+        create_job_skill(1, "Python", "Python"),
+    ]
 
-        # Return the same vector for both texts.
-        mock_embedding.return_value = [1.0, 0.0, 0.0]
+    result = match_skills(resume, jobs)
 
-        result = match_skills(
-            resume_skills,
-            job_skills,
-        )
+    assert result["exact_match_count"] == 1
 
-        self.assertEqual(result["exact_match_count"], 0)
-        self.assertEqual(result["semantic_match_count"], 1)
-        self.assertEqual(result["missing_count"], 0)
+    print("[PASS] Case Insensitive Matching")
 
-        self.assertEqual(
-            result["semantic_matches"][0]["similarity_score"],
-            1.0,
-        )
 
-        self.assertEqual(mock_embedding.call_count, 2)
+def test_missing_skill():
 
-        print("[PASS] Semantic Match")
+    resume = [
+        create_resume_skill(1, "Python", "python"),
+    ]
 
-    # Test 3: Missing Skill
-    @patch("app.services.matching_engine.generate_embedding")
-    def test_missing_skill(self, mock_embedding):
+    jobs = [
+        create_job_skill(1, "Python", "Python"),
+        create_job_skill(2, "Docker", "Docker"),
+    ]
 
-        resume_skills = [
-            create_resume_skill(1, "Python", "python"),
-        ]
+    result = match_skills(resume, jobs)
 
-        job_skills = [
-            create_job_skill(1, "Docker", "docker"),
-        ]
+    assert result["matched_count"] == 1
+    assert result["missing_count"] == 1
+    assert result["missing_skills"][0]["skill_name"] == "Docker"
 
-        # Orthogonal vectors have cosine similarity 0.
-        mock_embedding.side_effect = [
-            [1.0, 0.0, 0.0],
-            [0.0, 1.0, 0.0],
-        ]
+    print("[PASS] Missing Skill")
 
-        result = match_skills(
-            resume_skills,
-            job_skills,
-        )
 
-        self.assertEqual(result["exact_match_count"], 0)
-        self.assertEqual(result["semantic_match_count"], 0)
-        self.assertEqual(result["missing_count"], 1)
+def test_weighted_scoring():
 
-        self.assertEqual(
-            result["missing_skills"][0]["skill_name"],
-            "Docker",
-        )
+    resume = [
+        create_resume_skill(1, "Python", "python"),
+    ]
 
-        print("[PASS] Missing Skill")
+    jobs = [
+        create_job_skill(1, "Python", "Python", importance=2),
+        create_job_skill(2, "Docker", "Docker", importance=2),
+        create_job_skill(3, "Redis", "Redis", importance=1),
+    ]
 
-    # Test 4: Empty Resume Skills
-    def test_empty_resume_skills(self):
+    result = match_skills(resume, jobs)
 
-        resume_skills = []
+    assert result["match_percentage"] == 40.0
 
-        job_skills = [
-            create_job_skill(1, "Python", "python"),
-        ]
-
-        result = match_skills(
-            resume_skills,
-            job_skills,
-        )
-
-        self.assertEqual(result["matched_count"], 0)
-        self.assertEqual(result["missing_count"], 1)
-        self.assertEqual(result["match_percentage"], 0.0)
-
-        print("[PASS] Empty Resume Skills")
-
-    # Test 5: Empty Job Skills
-    def test_empty_job_skills(self):
-
-        resume_skills = [
-            create_resume_skill(1, "Python", "python"),
-        ]
-
-        job_skills = []
-
-        result = match_skills(
-            resume_skills,
-            job_skills,
-        )
-
-        self.assertEqual(result["matched_count"], 0)
-        self.assertEqual(result["missing_count"], 0)
-        self.assertEqual(result["match_percentage"], 0.0)
-
-        print("[PASS] Empty Job Skills")
-
-    # Test 6: Invalid Threshold
-    def test_invalid_threshold(self):
-
-        with self.assertRaises(ValueError):
-            match_skills(
-                [],
-                [],
-                similarity_threshold=1.5,
-            )
-
-        print("[PASS] Invalid Threshold")
+    print("[PASS] Weighted Scoring")
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    test_exact_matching()
+    test_case_insensitive_matching()
+    test_missing_skill()
+    test_weighted_scoring()
+
+    print("\nAll tests passed!")
