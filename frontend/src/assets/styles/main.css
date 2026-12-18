@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Unkempt&display=swap");
+
+@import "tailwindcss";
+@import "./variables.css";
+
+@theme {
+  --color-terracotta: #c86d51;
+  --color-sienna: #a8543b;
+  --color-warm-linen: #f9f6f0;
+  --color-sandstone: #e8e2d9;
+  --color-espresso: #2e2a26;
+  --color-warm-taupe: #7a7167;
+  --color-sage: #4a7c59;
+  --color-ochre: #d49a3a;
+  --color-clay-rose: #b84a4a;
+
+  --font-heading: "Unkempt", cursive;
+  --font-body: "Andika", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-warm-linen);
+  color: var(--color-espresso);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}

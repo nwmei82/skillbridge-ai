@@ -1,0 +1,27 @@
+:root {
+  /* Brand Colors */
+  --color-terracotta: #c86d51;
+  --color-sienna: #a8543b;
+
+  /* Background Colors */
+  --color-warm-linen: #f9f6f0;
+  --color-sandstone: #e8e2d9;
+  --color-white: #ffffff;
+
+  /* Text Colors */
+  --color-espresso: #2e2a26;
+  --color-warm-taupe: #7a7167;
+
+  /* Semantic Colors */
+  --color-sage: #4a7c59;
+  --color-ochre: #d49a3a;
+  --color-clay-rose: #b84a4a;
+
+  /* Typography */
+  --font-heading: "Unkempt", cursive;
+  --font-body: "Andika", sans-serif;
+
+  /* Border Radius */
+  --radius-card: 16px;
+  --radius-button: 10px;
+}
