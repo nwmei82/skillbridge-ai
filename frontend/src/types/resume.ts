@@ -12,9 +12,17 @@ export interface ResumeAnalysis {
   education_summary: string;
 }
 
+// Response สำหรับ Upload Resume
 export interface ResumeResponse {
   id: number;
   file_name: string;
   created_at: string;
   analysis: ResumeAnalysis;
+}
+
+// Response สำหรับ Resume List
+export interface ResumeListItem {
+  id: number;
+  file_name: string;
+  created_at: string;
 }

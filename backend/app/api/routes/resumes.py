@@ -165,7 +165,10 @@ def get_resumes(
     return (
         db.query(Resume)
         .filter(Resume.user_id == current_user.id)
-        .order_by(Resume.id.desc())
+        .order_by(
+            Resume.created_at.desc(),
+            Resume.id.desc(),
+        )
         .all()
     )
 

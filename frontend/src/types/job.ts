@@ -12,3 +12,11 @@ export interface JobResponse {
   description: string;
   created_at: string;
 }
+
+// Response สำหรับ Job List
+export interface JobListItem {
+  id: number;
+  job_title: string;
+  company_name: string;
+  created_at: string;
+}

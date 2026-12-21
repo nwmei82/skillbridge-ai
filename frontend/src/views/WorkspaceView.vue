@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import type { AxiosError } from "axios";
+import { useRouter } from "vue-router";
 
 import { uploadResume } from "../services/resume";
 import { createJob } from "../services/job";
@@ -50,6 +51,11 @@ function handleFileChange(event: Event) {
   }
 
   selectedFile.value = file;
+}
+
+const router = useRouter();
+function goToMatching() {
+  router.push({ name: "matching" });
 }
 
 async function handleResumeUpload() {
@@ -326,6 +332,21 @@ function formatDate(date: string) {
           </div>
         </div>
       </section>
+    </div>
+    <div class="matching-action">
+      <div>
+        <h2>Ready to analyze your match?</h2>
+        <p>Compare your resume with your target job requirements.</p>
+      </div>
+
+      <button
+        class="primary-button"
+        :disabled="!resumeResult || !jobResult"
+        @click="goToMatching"
+      >
+        Run Matching
+        <span>→</span>
+      </button>
     </div>
   </div>
 </template>
@@ -667,6 +688,53 @@ function formatDate(date: string) {
 .loading-status span {
   color: var(--color-warm-taupe);
   line-height: 1.6;
+}
+.matching-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid var(--color-sandstone);
+  border-radius: var(--radius-card);
+  background: white;
+}
+
+.matching-action h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+}
+
+.matching-action p {
+  margin: 0;
+  color: var(--color-warm-taupe);
+  font-size: 12px;
+}
+
+.matching-action .primary-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.matching-action .primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .matching-action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .matching-action .primary-button {
+    justify-content: center;
+  }
 }
 
 @keyframes spin {

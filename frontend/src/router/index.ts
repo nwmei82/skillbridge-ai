@@ -11,6 +11,8 @@ import MatchingResultView from "../views/MatchingResultView.vue";
 import SkillGapView from "../views/SkillGapView.vue";
 import RoadmapView from "../views/RoadmapView.vue";
 
+import { useAuthStore } from "../stores/auth";
+
 const router = createRouter({
   history: createWebHistory(),
 
@@ -50,7 +52,9 @@ const router = createRouter({
           path: "matching",
           name: "matching",
           component: MatchingResultView,
-          meta: { title: "Matching" },
+          meta: {
+            title: "Job Matching",
+          },
         },
         {
           path: "skill-gap",
@@ -69,13 +73,22 @@ const router = createRouter({
   ],
 });
 
+// ตรวจสอบ Authentication ก่อนเปลี่ยนหน้า
 router.beforeEach((to) => {
-  const isAuthenticated = !!localStorage.getItem("access_token");
+  const authStore = useAuthStore();
 
-  if (to.meta.requiresAuth && !isAuthenticated) {
+  const isAuthenticated = authStore.syncAuthState();
+
+  // ถ้าไม่มี Token หรือ Token หมดอายุ
+  // ห้ามเข้า Protected Routes
+  if (
+    to.matched.some((record) => record.meta.requiresAuth) &&
+    !isAuthenticated
+  ) {
     return { name: "login" };
   }
 
+  // ถ้า Login อยู่แล้ว ไม่ต้องกลับไปหน้า Login หรือ Register
   if (to.meta.guestOnly && isAuthenticated) {
     return { name: "dashboard" };
   }

@@ -5,12 +5,46 @@ import { loginUser, registerUser } from "../services/auth";
 
 import type { RegisterRequest, RegisterResponse } from "../types/auth";
 
+// ตรวจสอบว่า JWT หมดอายุหรือยัง
+function isTokenExpired(token: string): boolean {
+  try {
+    const payload = token.split(".")[1];
+
+    if (!payload) return true;
+
+    const decoded = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    );
+
+    if (!decoded.exp) return true;
+
+    return decoded.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 export const useAuthStore = defineStore("auth", () => {
   const token = ref<string | null>(localStorage.getItem("access_token"));
 
   const user = ref<RegisterResponse | null>(null);
 
-  const isAuthenticated = ref(!!token.value);
+  const isAuthenticated = ref(false);
+
+  // ตรวจสอบ Token ทุกครั้งที่เรียกใช้งาน
+  function syncAuthState(): boolean {
+    const savedToken = localStorage.getItem("access_token");
+
+    if (!savedToken || isTokenExpired(savedToken)) {
+      logout();
+      return false;
+    }
+
+    token.value = savedToken;
+    isAuthenticated.value = true;
+
+    return true;
+  }
 
   async function login(email: string, password: string) {
     const response = await loginUser({
@@ -19,9 +53,13 @@ export const useAuthStore = defineStore("auth", () => {
     });
 
     token.value = response.access_token;
-    isAuthenticated.value = true;
 
     localStorage.setItem("access_token", response.access_token);
+
+    // ตรวจสอบ Token หลัง Login
+    if (!syncAuthState()) {
+      throw new Error("Invalid or expired access token.");
+    }
 
     return response;
   }
@@ -49,5 +87,6 @@ export const useAuthStore = defineStore("auth", () => {
     login,
     register,
     logout,
+    syncAuthState,
   };
 });
