@@ -5,6 +5,7 @@ import type {
   RegisterResponse,
   LoginRequest,
   LoginResponse,
+  UserResponse,
 } from "../types/auth";
 
 // Register
@@ -26,6 +27,16 @@ export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
   const response = await api.post<LoginResponse>("/auth/login", formData, {
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
+    },
+  });
+
+  return response.data;
+}
+
+export async function getCurrentUser(token: string): Promise<UserResponse> {
+  const response = await api.get<UserResponse>("/auth/me", {
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
   });
 

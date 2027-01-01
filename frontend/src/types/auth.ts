@@ -4,12 +4,14 @@ export interface RegisterRequest {
   full_name: string;
 }
 
-export interface RegisterResponse {
+export interface UserResponse {
   id: number;
   email: string;
   full_name: string;
   created_at: string;
 }
+
+export interface RegisterResponse extends UserResponse {}
 
 export interface LoginRequest {
   username: string;

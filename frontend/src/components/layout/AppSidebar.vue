@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   LayoutDashboard,
@@ -9,8 +10,12 @@ import {
   Sparkles,
 } from "lucide-vue-next";
 
+import { useAuthStore } from "../../stores/auth";
+
 const route = useRoute();
 const router = useRouter();
+
+const authStore = useAuthStore();
 
 const menuItems = [
   {
@@ -39,7 +44,13 @@ const menuItems = [
     icon: BookOpen,
   },
 ];
+const userName = computed(() => {
+  return authStore.user?.full_name || "User";
+});
 
+const userInitial = computed(() => {
+  return userName.value.trim().charAt(0).toUpperCase() || "U";
+});
 function navigateTo(path: string) {
   router.push(path);
 }
@@ -93,12 +104,13 @@ function navigateTo(path: string) {
         <div
           class="flex h-9 w-9 items-center justify-center rounded-full bg-sandstone font-bold text-espresso"
         >
-          U
+          {{ userInitial }}
         </div>
 
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-bold text-espresso">User</p>
-          <p class="text-xs text-warm-taupe">Free Plan</p>
+          <p class="truncate text-sm font-bold text-espresso">
+            {{ userName }}
+          </p>
         </div>
       </div>
     </div>
