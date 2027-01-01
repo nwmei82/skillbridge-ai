@@ -1,7 +1,16 @@
+
 from app.db.base import Base
 from app.db.session import engine
 
-from app.models import User, Resume, ResumeSkill, Job, JobSkill, SkillEmbedding
+# Import all models to register them with SQLAlchemy
+from app.models import (
+    User,
+    Resume,
+    ResumeSkill,
+    Job,
+    JobSkill,
+    SkillEmbedding,
+)
 
 
 def init_db():
@@ -13,4 +22,7 @@ def init_db():
 
 
 if __name__ == "__main__":
-    init_db()
+    try:
+        init_db()
+    finally:
+        engine.dispose()

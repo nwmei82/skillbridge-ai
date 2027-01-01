@@ -1,7 +1,6 @@
 
 import logging
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
@@ -25,9 +24,6 @@ router = APIRouter(
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
-BACKEND_DIR = Path(__file__).resolve().parents[3]
-UPLOAD_DIR = BACKEND_DIR / "uploads" / "resumes"
-
 
 @router.post(
     "",
@@ -39,8 +35,6 @@ async def upload_resume(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    file_path = None
-
     try:
         # 1. Validate file extension
         if not file.filename or not file.filename.lower().endswith(".pdf"):
@@ -88,23 +82,14 @@ async def upload_resume(
                 detail="Failed to analyze resume with AI. Please try again.",
             )
 
-        # 6. Generate unique filename
-        stored_filename = f"{uuid4().hex}.pdf"
-
-        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
-        file_path = UPLOAD_DIR / stored_filename
-
+        # 6. Save resume and skills to database
         original_filename = Path(file.filename).name[:255]
 
-        # 7. Save PDF and database records
         try:
-            file_path.write_bytes(content)
-
             resume = Resume(
                 user_id=current_user.id,
                 file_name=original_filename,
-                file_path=str(file_path.relative_to(BACKEND_DIR)),
+                file_path=None,
                 extracted_text=extracted_text,
             )
 
@@ -113,7 +98,7 @@ async def upload_resume(
             # Get the generated resume.id
             db.flush()
 
-            # 8. Save extracted skills
+            # 7. Save extracted skills
             for skill in analysis.skills:
                 resume_skill = ResumeSkill(
                     resume_id=resume.id,
@@ -125,11 +110,11 @@ async def upload_resume(
 
                 db.add(resume_skill)
 
-            # 9. Commit all database changes
+            # 8. Commit all database changes
             db.commit()
             db.refresh(resume)
 
-            # 10. Return resume and AI analysis
+            # 9. Return resume and AI analysis
             return ResumeUploadResponse(
                 id=resume.id,
                 file_name=resume.file_name,
@@ -139,11 +124,7 @@ async def upload_resume(
 
         except Exception:
             logger.exception("Resume upload and database save failed")
-
             db.rollback()
-
-            if file_path and file_path.exists():
-                file_path.unlink()
 
             raise HTTPException(
                 status_code=500,
